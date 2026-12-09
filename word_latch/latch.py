@@ -1,10 +1,11 @@
-"""Loom's latch in front of the send (Loom, 2026-12-09; Matt approved wiring it on the box).
+"""A latch in front of a send.
 
-"Wire it on the box as a latch in front of the send. Not a replacement. The old gate still
-has to say send. v3 has to say send. If either one holds, the source stays and the mouth
-does not get another try. B stays a column."
+The latch sits in front of the send and does not replace the sender's own check.
+A rewrite leaves only if both checks say send: the sender's check
+(sender_says_send) and gate(source, mouthed). If either one holds, the original
+source line stays and the rewrite does not get a second try.
 
-Loom's code, verbatim (gate = loom_gate_v3.gate):
+The latch:
 
     def latch(source, mouthed, sender_says_send):
         decision, why = gate(source, mouthed)
@@ -12,11 +13,12 @@ Loom's code, verbatim (gate = loom_gate_v3.gate):
             return source, "hold", why
         return mouthed, "send", []
 
-On a hold the latch returns the SOURCE. That means the source stays with the sender; it is
-NOT delivered to the receiver. The bridge delivers nothing on a hold, as before.
+On a hold the latch returns the SOURCE, so the original line stays and the
+rewrite is not passed on.
 
-Flag: LATCH_ON below, or the environment variable WORD_LATCH=0 turns the latch off.
-With the latch off the bridge behaves exactly as before (old sender-side gate only).
+Switch: LATCH_ON below, or the environment variable WORD_LATCH=0, turns the
+latch off. latch() itself does not read the switch; latch_enabled() does, so a
+caller checks it before using the latch.
 """
 import os
 from .gate import gate
